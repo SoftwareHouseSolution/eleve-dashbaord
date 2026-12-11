@@ -1,5 +1,6 @@
-import { NextResponse } from 'next/server';
+import { NextResponse, after } from 'next/server';
 import { syncGoldSku } from '../../../../../lib/goldSync';
+import { watchDiamonds } from '../../../../../lib/diamondWatch';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -17,6 +18,9 @@ export const maxDuration = 30;
 async function handle(_request, { params }) {
   const { mco } = await params;
   const result = await syncGoldSku(decodeURIComponent(String(mco || '')));
+  // Any GWEB activity is also a good moment to look at the diamonds
+  // (at most once per 15s; matters on hosts with no background timers).
+  after(() => watchDiamonds());
   return NextResponse.json(result);
 }
 
