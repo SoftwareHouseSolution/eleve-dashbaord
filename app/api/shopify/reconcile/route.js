@@ -4,6 +4,7 @@ import { shopifyGraphql } from '../../../../lib/shopifyProductLookup';
 import { putShopifyVariantPrice } from '../../../../lib/refreshVariantPrice';
 import { getPublicApiBaseUrl } from '../../../../lib/publicEnv';
 import { priceWithDiscount } from '../../../../lib/discounts';
+import { roundGoldPrice } from '../../../../lib/fn6Price';
 import { getDiscountRulesSafe } from '../../../../lib/eleveStore';
 
 export const runtime = 'nodejs';
@@ -97,8 +98,8 @@ export async function GET(request) {
           continue;
         }
         const item = await fn6Res.json();
-        const livePrice = Math.trunc(Number(item.price));
-        if (!Number.isFinite(livePrice) || livePrice <= 0) {
+        const livePrice = roundGoldPrice(Number(item.price)); // gold: up to 50 EGP
+        if (livePrice == null || !Number.isFinite(livePrice) || livePrice <= 0) {
           summary.skipped += 1;
           continue;
         }
