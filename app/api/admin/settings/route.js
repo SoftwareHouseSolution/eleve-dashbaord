@@ -3,6 +3,7 @@ import { requireAdmin } from '../../../../lib/adminAuth';
 import { getSettings, saveSettings, SYNC_MINUTE_OPTIONS } from '../../../../lib/eleveStore';
 import { getDiamondSyncStatus, rescheduleDiamondSync, startDiamondStockSync } from '../../../../lib/diamondStock';
 import { getLastDiamondReprice } from '../../../../lib/diamondReprice';
+import { getGoldSyncStatus } from '../../../../lib/goldSync';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -13,6 +14,7 @@ function payload(settings) {
     options: SYNC_MINUTE_OPTIONS,
     diamondSync: getDiamondSyncStatus(),
     lastShopifySync: getLastDiamondReprice(),
+    gold: getGoldSyncStatus(),
   };
 }
 

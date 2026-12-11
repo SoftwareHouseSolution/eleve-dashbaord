@@ -1,18 +1,27 @@
 import { NextResponse } from 'next/server';
 import { getLastDiamondReprice, repriceListedDiamonds } from '../../../../lib/diamondReprice';
+import { goldSync, getGoldSyncStatus } from '../../../../lib/goldSync';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-/** POST — start a diamond reprice now (runs in the background). */
+/**
+ * POST — "Sync with GWEB now": diamonds (prices, sold) then gold (prices,
+ * sold in GWEB, back in stock). Runs in the background.
+ */
 export async function POST() {
   const state = getLastDiamondReprice();
-  if (state.running) return NextResponse.json({ started: false, reason: 'already-running' });
-  repriceListedDiamonds().catch((err) => console.error('[diamond-reprice] failed:', err));
+  if (!state.running) {
+    repriceListedDiamonds()
+      .catch((err) => console.error('[diamond-reprice] failed:', err))
+      .finally(() => goldSync());
+  } else {
+    goldSync();
+  }
   return NextResponse.json({ started: true });
 }
 
-/** GET — status of the current / last run. */
+/** GET — status of the current / last runs. */
 export async function GET() {
-  return NextResponse.json(getLastDiamondReprice());
+  return NextResponse.json({ ...getLastDiamondReprice(), gold: getGoldSyncStatus() });
 }
