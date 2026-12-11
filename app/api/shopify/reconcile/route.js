@@ -3,6 +3,8 @@ import { getShopifyToken } from '../../../../lib/shopify';
 import { shopifyGraphql } from '../../../../lib/shopifyProductLookup';
 import { putShopifyVariantPrice } from '../../../../lib/refreshVariantPrice';
 import { getPublicApiBaseUrl } from '../../../../lib/publicEnv';
+import { priceWithDiscount } from '../../../../lib/discounts';
+import { getDiscountRulesSafe } from '../../../../lib/eleveStore';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -67,6 +69,7 @@ export async function GET(request) {
     summary.nextCursor = data?.productVariants?.pageInfo?.endCursor || null;
 
     const base = getPublicApiBaseUrl();
+    const rules = await getDiscountRulesSafe();
 
     for (const edge of variants) {
       const variant = edge.node;
@@ -100,13 +103,17 @@ export async function GET(request) {
           continue;
         }
 
+        // Compare against the price the customer should see: GWEB's price
+        // after the admin's discount (if any applies to this piece).
+        const ctx = { sku, karat: item.co };
+        const expected = Math.trunc(priceWithDiscount(livePrice, rules, ctx).price);
         const storedPrice = Math.trunc(Number(variant.price));
-        if (storedPrice === livePrice) {
+        if (storedPrice === expected) {
           summary.skipped += 1;
           continue;
         }
 
-        await putShopifyVariantPrice(domain, token, variant.id, String(livePrice));
+        await putShopifyVariantPrice(domain, token, variant.id, String(livePrice), ctx);
         summary.updated += 1;
       } catch (err) {
         summary.errors.push({ sku, message: err.message || String(err) });

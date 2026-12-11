@@ -5,6 +5,7 @@ import { AlertCircle, ChevronDown, ChevronRight, Gem, Loader2, Upload, X } from 
 import DashboardShell from '../../components/DashboardShell';
 import DiamondPicker from '../../components/diamonds/DiamondPicker';
 import DiamondBrowse from '../../components/diamonds/DiamondBrowse';
+import DiamondSyncCard from '../../components/diamonds/DiamondSyncCard';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../../components/ui/tabs';
 import BulkRunPanel from '../../components/shopify/bulkImport/BulkRunPanel';
 import ProductOrganization from '../../components/shopify/ProductOrganization';
@@ -71,19 +72,7 @@ export default function DiamondsPage() {
     collectionIds,
   }), [productType, vendor, tags, collectionIds]);
 
-  const [repriceMsg, setRepriceMsg] = useState('');
-  const repriceNow = async () => {
-    setRepriceMsg('');
-    try {
-      const res = await fetch('/api/shopify/reprice-diamonds', { method: 'POST' });
-      const data = await res.json().catch(() => ({}));
-      setRepriceMsg(data.started
-        ? 'Updating diamond prices on Shopify in the background…'
-        : 'An update is already running.');
-    } catch (err) {
-      setRepriceMsg(err.message || 'Could not start the update');
-    }
-  };
+
 
   const handlePublish = async () => {
     if (selectedCodes.length === 0) return;
@@ -128,14 +117,12 @@ export default function DiamondsPage() {
             <h1 className="text-xl font-bold tracking-tight">Diamonds</h1>
           </div>
           <p className="text-xs text-muted-foreground mt-0.5">
-            Browse GWEB diamond stock or look diamonds up by code, then publish to Shopify. Price is the GWEB selling price (USD × dollar rate)
-            and updates on its own whenever GWEB's gold or dollar rate changes.
+            Browse GWEB diamond stock or look diamonds up by code, then publish to Shopify. Price is GWEB's selling price
+            (USD × dollar rate); discounts are set on the Discounts page.
           </p>
-          <div className="flex items-center gap-2 mt-2">
-            <Button size="sm" variant="outline" onClick={repriceNow}>Update diamond prices now</Button>
-            {repriceMsg && <span className="text-xs text-muted-foreground">{repriceMsg}</span>}
-          </div>
         </div>
+
+        <DiamondSyncCard />
 
         {started ? (
           <BulkRunPanel

@@ -10,6 +10,7 @@ import {
   ScanBarcode,
   ShoppingBag,
   Gem,
+  Percent,
   History,
   ChevronLeft,
   ChevronRight,
@@ -27,6 +28,7 @@ const NAV = [
   { label: 'Dashboard', path: '/scan', icon: ScanBarcode },
   { label: 'Shopify', path: '/shopify', icon: ShoppingBag },
   { label: 'Diamonds', path: '/diamonds', icon: Gem },
+  { label: 'Discounts', path: '/discounts', icon: Percent },
   { label: 'History', path: '/history', icon: History },
 ];
 
