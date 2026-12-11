@@ -10,6 +10,7 @@ import {
   formatFn6MfgTotal,
   formatFn6Weight,
 } from '../lib/fn6ItemFields';
+import { roundGoldPrice } from '../lib/fn6Price';
 
 function InventoryCompare({ gwebQty, shopifyQty, shopifyTracked }) {
   if (gwebQty == null && shopifyQty == null && shopifyTracked == null) return null;
@@ -145,7 +146,7 @@ export default function Fn6ItemMetadataPanel({
               value={fn6Quantity(item) != null ? String(fn6Quantity(item)) : FN6_DASH}
             />
           ) : null}
-          <Field label="Total price" value={formatFn6Currency(item.price)} />
+          <Field label="Total price" value={formatFn6Currency(roundGoldPrice(item.price))} />
           <Field label="Gold price / g" value={formatFn6Currency(item.gold_price)} />
           <Field label="USD rate" value={
             item.dollar != null ? `$1 = EGP ${Number(item.dollar).toFixed(2)}` : FN6_DASH

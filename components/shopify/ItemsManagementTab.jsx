@@ -13,6 +13,7 @@ import ShopifyPublishForm from './ShopifyPublishForm';
 import VariantsPanel from './VariantsPanel';
 
 import { formatFn6Currency } from '../../lib/fn6ItemFields';
+import { roundGoldPrice } from '../../lib/fn6Price';
 
 const DASH = '—';
 
@@ -145,7 +146,7 @@ export default function ItemsManagementTab({ initialSku }) {
                   <span className="text-muted-foreground">Sold Price:</span>{' '}
                   {soldInfo.soldSnapshot
                     ? formatFn6Currency(soldInfo.soldSnapshot.soldPrice) ?? DASH
-                    : formatFn6Currency(item.price)}
+                    : formatFn6Currency(roundGoldPrice(item.price))}
                 </div>
                 <div>
                   <span className="text-muted-foreground">18K at sale:</span>{' '}
@@ -201,7 +202,7 @@ export default function ItemsManagementTab({ initialSku }) {
               <div><span className="text-muted-foreground">Code:</span> <code>{item.mco}</code></div>
               <div><span className="text-muted-foreground">Weight:</span> {item.go_cr != null ? `${Number(item.go_cr).toFixed(3)} g` : DASH}</div>
               <div><span className="text-muted-foreground">Quantity:</span> {item.qt ?? DASH}</div>
-              <div><span className="text-muted-foreground">Total Price:</span> {formatFn6Currency(item.price)}</div>
+              <div><span className="text-muted-foreground">Total Price:</span> {formatFn6Currency(roundGoldPrice(item.price))}</div>
               <div><span className="text-muted-foreground">Gold Price/g:</span> {formatFn6Currency(item.gold_price)}</div>
             </CardContent>
           </Card>

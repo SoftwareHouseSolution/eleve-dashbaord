@@ -12,6 +12,7 @@ import { TYPE_LABELS, TYPE_COLORS } from '../constants/fn6';
 import { X } from 'lucide-react';
 
 import { formatFn6Currency } from '../lib/fn6ItemFields';
+import { roundGoldPrice } from '../lib/fn6Price';
 
 const DASH = '—';
 
@@ -77,7 +78,7 @@ export default function Fn6DetailModal({ item, onClose }) {
           <div className="dialog-section">
             <div className="dialog-section-title">Specifications</div>
             <div className="grid grid-cols-2 gap-3">
-              <Field label="Price (EGP)" value={item?.price != null ? formatFn6Currency(item.price) : DASH} />
+              <Field label="Price (EGP)" value={item?.price != null ? formatFn6Currency(roundGoldPrice(item.price)) : DASH} />
               <Field label="Total Price" value={item?.total_price != null ? formatFn6Currency(item.total_price) : DASH} />
               <Field label="Weight (g)" value={item?.weight != null ? `${Number(item.weight).toFixed(3)} g` : DASH} />
               <Field label="Total Weight" value={item?.total_weight != null ? `${Number(item.total_weight).toFixed(3)} g` : DASH} />

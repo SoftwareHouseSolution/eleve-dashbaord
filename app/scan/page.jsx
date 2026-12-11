@@ -28,6 +28,7 @@ import {
   formatFn6MfgTotal,
   formatFn6SellChargePerGram,
 } from '../../lib/fn6ItemFields';
+import { roundGoldPrice } from '../../lib/fn6Price';
 
 const DASH = '—';
 const SKELETON_ROWS = [1, 2, 3, 4, 5, 6];
@@ -89,7 +90,7 @@ function ScanResult({ item }) {
         <Field label="Gold Price / g" value={item.gold_price != null ? formatFn6Currency(item.gold_price) : DASH} />
         <Field label="USD Rate" value={item.dollar != null ? `$1 = EGP ${Number(item.dollar).toFixed(2)}` : DASH} />
         <Field label="Total Weight" value={item.go_cr != null ? `${Number(item.go_cr).toFixed(3)} g` : DASH} />
-        <Field label="Total Price" value={item.price != null ? formatFn6Currency(item.price) : DASH} />
+        <Field label="Total Price" value={item.price != null ? formatFn6Currency(roundGoldPrice(item.price)) : DASH} />
         <Field label="Quantity" value={item.qt} />
         {/* مصنعيه الجرام is per gram and so is unchanged by a weight edit;
             اجمالي الاجر is the one that moves, so both are shown. سعر البيـع
@@ -535,7 +536,7 @@ export default function ScanPage() {
                       <TableCell className="text-sm font-mono">{stockItem.go_cr != null ? `${Number(stockItem.go_cr).toFixed(3)}g` : DASH}</TableCell>
                       <TableCell className="text-sm">{stockItem.qt ?? DASH}</TableCell>
                       <TableCell className="text-sm font-mono">{formatFn6MfgPerGram(stockItem)}</TableCell>
-                      <TableCell className="text-sm font-mono font-medium">{stockItem.price != null ? formatFn6Currency(stockItem.price) : DASH}</TableCell>
+                      <TableCell className="text-sm font-mono font-medium">{stockItem.price != null ? formatFn6Currency(roundGoldPrice(stockItem.price)) : DASH}</TableCell>
                     </TableRow>
                   ))}
                 </TableBody>
